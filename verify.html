@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MajorSpec | Verify Code</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="forgot.css">
+</head>
+<body>
+  <main class="screen">
+
+    <header class="brand">
+      <svg class="brand__logo" viewBox="0 0 120 100" role="img" aria-label="MajorSpec logo">
+        <defs>
+          <linearGradient id="maroon" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8a2a2f"/>
+            <stop offset="1" stop-color="#4a0710"/>
+          </linearGradient>
+        </defs>
+        <path d="M22 8 H98 V62 H22 Z" fill="none" stroke="url(#maroon)" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M24 10 L60 42 L96 10" fill="none" stroke="url(#maroon)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M22 62 L8 88 H112 L98 62" fill="none" stroke="url(#maroon)" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M46 76 H74" stroke="url(#maroon)" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <h1 class="brand__name">MAJORSPEC</h1>
+    </header>
+
+    <form class="card" id="form" novalidate>
+      <!-- แถบบอกขั้นตอน 1-2-3 -->
+      <div class="fp-steps" aria-hidden="true"><span class="is-on"></span><span class="is-on"></span><span class=""></span></div>
+      <p class="fp-step-label">STEP 2 OF 3</p>
+
+      <!-- กล่องแจ้งเตือน -->
+      <div class="alert" id="alertBox" role="alert" hidden>
+        <svg class="alert__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/>
+        </svg>
+        <div class="alert__body">
+          <p class="alert__title" id="alertTitle"></p>
+          <p class="alert__text" id="alertText"></p>
+        </div>
+      </div>
+
+      <p class="fp-title">Check your email</p>
+      <p class="fp-text">We sent a 6-digit code to <b id="sentTo">your email</b>. The code expires in 10 minutes.</p>
+
+      <div class="field fp-otp">
+        <label class="field__label" for="otp">Verification Code</label>
+        <div class="input">
+          <svg class="input__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>
+          </svg>
+          <input id="otp" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code">
+        </div>
+      </div>
+
+      <button class="btn" type="submit" id="btn">Verify Code <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+
+      <div class="fp-row">
+        <a class="fp-link" href="forgot.html">← Change email</a>
+        <button type="button" class="fp-link" id="resendBtn" disabled>Resend code</button>
+      </div>
+    </form>
+
+    <p class="switch">Remembered it? <a href="index.html">Log In</a></p>
+  </main>
+
+  <script>
+    // ===== ใช้ร่วมกันทุกหน้า =====
+    const $ = id => document.getElementById(id);
+    const alertBox = $('alertBox');
+
+    async function api(data) {
+      const res = await fetch('forgot.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      return res.json();
+    }
+
+    function showAlert(title, text, ok = false) {
+      $('alertTitle').textContent = title;
+      $('alertText').textContent = text;
+      alertBox.classList.toggle('alert--ok', ok);
+      alertBox.hidden = false;
+      alertBox.classList.remove('alert--shake');
+      void alertBox.offsetWidth;
+      if (!ok) alertBox.classList.add('alert--shake');
+    }
+    function hideAlert() { alertBox.hidden = true; }
+    const SERVER_DOWN = ['Cannot reach the server', 'Make sure Apache & MySQL are running in XAMPP.'];
+
+    // ===== หน้า 2 : ตรวจ OTP -> ไปหน้า reset.html =====
+    let timer = null;
+
+    // ปุ่ม "Resend code" นับถอยหลัง
+    function startCountdown(sec) {
+      const btn = $('resendBtn');
+      clearInterval(timer);
+      btn.disabled = true;
+      const tick = () => {
+        if (sec <= 0) { clearInterval(timer); btn.disabled = false; btn.textContent = 'Resend code'; return; }
+        btn.textContent = `Resend code (${sec}s)`;
+        sec--;
+      };
+      tick();
+      timer = setInterval(tick, 1000);
+    }
+
+    // เปิดหน้านี้ตรงๆ โดยยังไม่ได้กรอกอีเมล -> กลับไปหน้า 1
+    (async () => {
+      try {
+        const s = await api({ action: 'status' });
+        if (s.verified) { location.replace('reset.html'); return; }
+        if (!s.email) { location.replace('forgot.html'); return; }
+        $('sentTo').textContent = s.email;
+      } catch (e) { showAlert(...SERVER_DOWN); }
+      const wait = parseInt(new URLSearchParams(location.search).get('wait'), 10);
+      startCountdown(wait > 0 ? wait : 0);
+      $('otp').focus();
+    })();
+
+    // รับเฉพาะตัวเลข 6 หลัก
+    $('otp').addEventListener('input', e => {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6);
+      hideAlert();
+    });
+
+    $('form').addEventListener('submit', async e => {
+      e.preventDefault();
+      hideAlert();
+      const otp = $('otp').value;
+      if (otp.length !== 6) { showAlert('Missing code', 'Please enter the 6-digit code from your email.'); return; }
+      const btn = $('btn');
+      btn.disabled = true;
+      let r;
+      try { r = await api({ action: 'verify', otp }); }
+      catch (err) { showAlert(...SERVER_DOWN); btn.disabled = false; return; }
+      btn.disabled = false;
+
+      if (r.ok) { location.href = 'reset.html'; return; }
+      if (r.reason === 'no_session') { location.replace('forgot.html'); return; }
+      showAlert(r.reason === 'wrong_code' ? 'Incorrect code' : 'Code not valid', r.message || 'Please try again.');
+      $('otp').value = '';
+      $('otp').focus();
+    });
+
+    $('resendBtn').addEventListener('click', async () => {
+      hideAlert();
+      const btn = $('resendBtn');
+      btn.disabled = true;
+      let r;
+      try { r = await api({ action: 'resend' }); }
+      catch (err) { showAlert(...SERVER_DOWN); btn.disabled = false; return; }
+      if (r.reason === 'no_session') { location.replace('forgot.html'); return; }
+      if (r.reason === 'wait') { startCountdown(r.wait); return; }
+      if (!r.ok) { showAlert('Could not send the code', r.message || 'Please try again.'); btn.disabled = false; return; }
+      startCountdown(60);
+      $('otp').value = '';
+      showAlert('New code sent', 'Check your email again. Older codes no longer work.', true);
+    });
+
+  </script>
+</body>
+</html>

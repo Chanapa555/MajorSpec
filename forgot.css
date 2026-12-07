@@ -1,0 +1,23 @@
+/* ===== ใช้ร่วมกัน 3 หน้า : forgot.html / verify.html / reset.html ===== */
+.fp-steps { display: flex; gap: 6px; margin-bottom: 16px; }
+.fp-steps span { flex: 1; height: 4px; border-radius: 4px; background: var(--line); }
+.fp-steps span.is-on { background: var(--maroon); }
+.fp-step-label { font-size: 0.7rem; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 4px; }
+
+.fp-title { font-size: 1.05rem; font-weight: 800; color: var(--maroon); margin-bottom: 6px; }
+.fp-text  { font-size: 0.78rem; line-height: 1.55; color: var(--muted); margin-bottom: 18px; }
+.fp-text b { color: var(--text); }
+
+.fp-otp input { letter-spacing: 0.5em; font-size: 1.1rem; font-weight: 700; }
+
+.fp-row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px;
+          font-size: 0.75rem; color: var(--muted); }
+.fp-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 700;
+           color: var(--maroon); cursor: pointer; text-decoration: none; }
+.fp-link:hover { text-decoration: underline; }
+.fp-link:disabled { color: #a39d95; cursor: default; text-decoration: none; }
+
+.alert--ok { background: #ecf6ee; border-color: #c6e3cc; border-left-color: #2e7d43; }
+.alert--ok .alert__icon { stroke: #2e7d43; }
+.alert--ok .alert__title { color: #2e7d43; }
+.btn:disabled { opacity: 0.6; cursor: default; }

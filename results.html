@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MajorSpec | Matches for You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="matching.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="results.css">
+</head>
+<body class="mt-body">
+  <div class="mt-app">
+
+    <!-- ===== Header ===== -->
+    <header class="mt-header">
+      <div class="rs-head-left">
+        <a class="mt-icon-btn" href="matching.html" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </a>
+        <div class="mt-brand">
+          <svg class="mt-brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#6B0F1A"/>
+            <rect x="6.5" y="7" width="11" height="7" rx="1" fill="none" stroke="#fff" stroke-width="1.6"/>
+            <path d="M5 17h14" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>MajorSpec</span>
+        </div>
+      </div>
+      <button class="mt-icon-btn" type="button" id="headFilter" aria-label="Price filter">
+        <svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      </button>
+    </header>
+
+    <main class="mt-main">
+      <div class="rs-title-row">
+        <h1 class="rs-title">Matches for You</h1>
+        <span class="mt-badge" id="countBadge">0 Matches</span>
+      </div>
+
+      <!-- ===== สรุปสิ่งที่ผู้ใช้เลือก ===== -->
+      <section class="mt-card rs-summary">
+        <div class="rs-summary-top">
+          <span class="rs-summary-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>
+          </span>
+          <div>
+            <p class="rs-faculty" id="sumFaculty">คณะ</p>
+            <p class="rs-sub" id="sumMajor">สาขา</p>
+            <p class="rs-sub" id="sumYears">ชั้นปี</p>
+          </div>
+        </div>
+        <div class="rs-prog-row" id="sumPrograms">
+          <span class="rs-prog-empty">กำลังโหลดโปรแกรม...</span>
+        </div>
+      </section>
+
+      <!-- ===== หัวข้อผลลัพธ์ + แท็บ ===== -->
+      <div class="rs-result-head">
+        <h2 class="rs-h2" id="resultHead">ผลการจับคู่สเปก (0 รุ่น)</h2>
+        <span class="rs-range-pill" id="rangePill" hidden></span>
+      </div>
+
+      <div class="rs-tabs" role="tablist">
+        <button type="button" class="rs-tab is-active" id="tabAll" role="tab">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+          ทุกรายการ (Score ≥ 80%)
+        </button>
+        <button type="button" class="rs-tab" id="tabPrice" role="tab" aria-expanded="false" aria-controls="pricePanel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/></svg>
+          กรองช่วงราคา
+        </button>
+      </div>
+
+      <!-- ===== แผงกรองช่วงราคา (แถบเลื่อนสองหัว) ===== -->
+      <section class="mt-card rs-price" id="pricePanel" hidden>
+        <div class="rs-price-head">
+          <span class="rs-price-title">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/></svg>
+            กำหนดช่วงราคา (Min – Max)
+          </span>
+          <span class="rs-live" id="liveCount">พบ 0 รุ่น</span>
+        </div>
+
+        <div class="rs-price-values">
+          <div class="rs-val">
+            <span class="rs-val-label">ราคาต่ำสุด</span>
+            <span class="rs-val-num" id="minLabel">฿0</span>
+          </div>
+          <span class="rs-dash">—</span>
+          <div class="rs-val rs-val-right">
+            <span class="rs-val-label">ราคาสูงสุด</span>
+            <span class="rs-val-num" id="maxLabel">฿0</span>
+          </div>
+        </div>
+
+        <div class="rs-slider" id="slider">
+          <div class="rs-track"></div>
+          <div class="rs-fill" id="fill"></div>
+          <input type="range" id="minRange" aria-label="ราคาต่ำสุด">
+          <input type="range" id="maxRange" aria-label="ราคาสูงสุด">
+        </div>
+        <div class="rs-scale">
+          <span id="scaleMin">฿0</span>
+          <span id="scaleMax">฿0</span>
+        </div>
+
+        <div class="rs-price-actions">
+          <button type="button" class="rs-btn-ghost" id="resetBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            ล้างค่า
+          </button>
+          <button type="button" class="rs-btn-main" id="applyBtn">ใช้ตัวกรอง (พบ 0 รุ่น)</button>
+        </div>
+      </section>
+
+      <p class="rs-info" id="infoLine">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>
+        <span id="infoText">แสดงผลการจับคู่โน้ตบุ๊กที่ผ่านเกณฑ์ Match Score ≥ 80%</span>
+      </p>
+
+      <!-- ===== รายการโน้ตบุ๊ก ===== -->
+      <div class="rs-list" id="list"></div>
+    </main>
+
+    <!-- ===== Bottom navigation ===== -->
+    <nav class="mt-nav">
+      <a class="mt-nav-item is-active" href="matching.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+        Matching
+      </a>
+      <a class="mt-nav-item" href="favorites.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        Favorites
+      </a>
+      <a class="mt-nav-item" href="history.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        History
+      </a>
+    </nav>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    // =========================================================
+    // ดึงผลการจับคู่จริงจากดาต้าเบสผ่าน match.php
+    // =========================================================
+    const STEP = 1000;
+    const fmt = n => '฿' + n.toLocaleString('en-US');
+    const $ = id => document.getElementById(id);
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    // ---------- อ่านค่าที่ส่งมาจากหน้า matching ----------
+    const q = new URLSearchParams(location.search);
+    const majorId = q.get('major_id') || '';
+    const brands  = (q.get('brands') || 'Lenovo,Acer,Dell,ASUS,HP').split(',').filter(Boolean);
+    const years   = (q.get('years') || '').split(',').filter(Boolean);
+    $('sumFaculty').textContent = 'คณะ' + (q.get('faculty') || '–');
+    $('sumMajor').textContent   = 'สาขา ' + (q.get('major') || '–');
+    $('sumYears').textContent   = q.get('all_years') === '1' || !years.length ? 'ทุกชั้นปี' : 'ชั้นปี ' + years.join(', ');
+
+    let programs = [];   // [{pg_id, name, image}]
+    let matched  = [];   // โน้ตบุ๊กที่ผ่านเกณฑ์ (เรียง % มากไปน้อย แล้วราคาถูกก่อน)
+    let loadError = '';
+    const favs = new Set();          // nb_id ที่อยู่ในรายการโปรด (ตาราง Favorite)
+    let userdataId = q.get('ud');    // เลขที่การค้นหาใน UserData (ไว้บันทึกช่วงราคา)
+
+    // บันทึกช่วงราคาที่ผู้ใช้กรอง ลง UserData.price_min / price_max
+    function savePrice(min, max) {
+      if (!userdataId) return;
+      fetch('history.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set_price', userdata_id: +userdataId, price_min: min, price_max: max }) })
+        .catch(() => {});
+    }
+
+    // ---------- แถบเลื่อนราคา ----------
+    const minR = $('minRange'), maxR = $('maxRange');
+    let lo = 0, hi = STEP;
+    let applied = null;   // {min, max} เมื่อกดใช้ตัวกรองแล้ว
+
+    function setupSlider() {
+      lo = matched.length ? Math.floor(Math.min(...matched.map(n => n.price)) / STEP) * STEP : 0;
+      hi = matched.length ? Math.ceil(Math.max(...matched.map(n => n.price)) / STEP) * STEP : STEP;
+      if (hi - lo < STEP) hi = lo + STEP;
+      [minR, maxR].forEach(r => { r.min = lo; r.max = hi; r.step = STEP; });
+      minR.value = lo; maxR.value = hi;
+      $('scaleMin').textContent = fmt(lo); $('scaleMax').textContent = fmt(hi);
+    }
+
+    function inRange(min, max) { return matched.filter(n => n.price >= min && n.price <= max); }
+
+    function updateSlider(e) {
+      let a = +minR.value, b = +maxR.value;
+      if (a > b - STEP) {                       // กันหัวทั้งสองชนกัน
+        if (e && e.target === minR) { a = b - STEP; minR.value = a; }
+        else { b = a + STEP; maxR.value = b; }
+      }
+      const pct = v => (v - lo) / (hi - lo || 1) * 100;
+      $('fill').style.left  = pct(a) + '%';
+      $('fill').style.width = (pct(b) - pct(a)) + '%';
+      $('minLabel').textContent = fmt(a);
+      $('maxLabel').textContent = fmt(b);
+      const n = inRange(a, b).length;
+      $('liveCount').textContent = 'พบ ' + n + ' รุ่น';
+      $('applyBtn').textContent = 'ใช้ตัวกรอง (พบ ' + n + ' รุ่น)';
+      // ให้หัวที่อยู่ขวาสุดยังจับได้ เมื่อสองหัวมาชิดกัน
+      minR.style.zIndex = a >= hi - STEP ? 5 : 3;
+    }
+    minR.addEventListener('input', updateSlider);
+    maxR.addEventListener('input', updateSlider);
+
+    // ---------- แท็บ ----------
+    function openPanel(open) {
+      $('pricePanel').hidden = !open;
+      $('tabPrice').setAttribute('aria-expanded', open);
+      $('tabPrice').classList.toggle('is-active', open || !!applied);
+      $('tabAll').classList.toggle('is-active', !open && !applied);
+    }
+    $('tabPrice').addEventListener('click', () => openPanel($('pricePanel').hidden));
+    $('headFilter').addEventListener('click', () => openPanel(true));
+    $('tabAll').addEventListener('click', () => { applied = null; minR.value = lo; maxR.value = hi; updateSlider(); openPanel(false); render(); });
+
+    $('applyBtn').addEventListener('click', () => {
+      applied = { min: +minR.value, max: +maxR.value };
+      savePrice(applied.min, applied.max);
+      openPanel(false); render();
+    });
+    $('resetBtn').addEventListener('click', () => {
+      minR.value = lo; maxR.value = hi; updateSlider();
+      if (applied) savePrice(null, null);
+      applied = null; render();
+    });
+
+    // ---------- โลโก้โปรแกรม / ดาว ----------
+    const logo = p => p.image
+      ? `<img class="rs-logo" src="images/programs/${esc(p.image)}" alt="" onerror="this.remove()">` : '';
+    const stars = lv => '<span class="rs-stars" aria-label="' + lv + ' จาก 3 ดาว">' +
+      '★'.repeat(lv) + '<span class="rs-stars-off">' + '★'.repeat(3 - lv) + '</span></span>';
+
+    function renderPrograms() {
+      $('sumPrograms').innerHTML = programs.length
+        ? programs.map(p => `<span class="rs-prog">${logo(p)}${esc(p.name)}</span>`).join('')
+        : '<span class="rs-prog-empty">ยังไม่มีข้อมูลโปรแกรมของสาขา/ชั้นปีนี้</span>';
+    }
+
+    // ---------- การ์ดโน้ตบุ๊ก ----------
+    function card(n, i, mode) {
+      const top = mode === 'all' && i < 3;
+      const cheapest = mode === 'price' && i === 0;
+      const tag = mode === 'all' && i === 0 ? '<span class="rs-img-tag">#1 แนะนำ</span>'
+                : cheapest ? '<span class="rs-img-tag">ราคาประหยัดสุด</span>' : '';
+      const medal = ['🥇', '🥈', '🥉'][i];
+      const chip = top
+        ? `<span class="rs-score rs-score-top">✦ ${n.match_percent}% Match (${medal} อันดับ ${i + 1})</span>`
+        : `<span class="rs-score">👍 ${n.match_percent}% Match</span>`;
+      const key = n.nb_id;
+      const pgById = Object.fromEntries(programs.map(p => [p.pg_id, p]));
+      const starRows = n.levels.map(l => {
+        const p = pgById[l.pg_id] || { name: '', image: '' };
+        return `<li>${logo(p)}<span class="rs-star-name">${esc(p.name)}</span>${stars(l.level)}</li>`;
+      }).join('');
+      const gpu = n.vram_gb ? n.gpu : n.gpu + ' (ออนบอร์ด)';
+      return `
+        <article class="rs-card">
+          <div class="rs-card-top">
+            <div class="rs-img rs-img-${esc(n.brand.toLowerCase())}">
+              <svg viewBox="0 0 64 44" aria-hidden="true"><rect x="10" y="4" width="44" height="28" rx="3"/><path d="M4 38h56l-4 4H8z"/></svg>
+              ${n.image ? `<img class="rs-photo" src="images/notebooks/${esc(n.image)}" alt="${esc(n.brand + ' ' + n.model)}" onerror="this.remove()">` : ''}
+              ${tag}
+            </div>
+            <div class="rs-card-info">
+              <div class="rs-card-row">
+                ${chip}
+                <button class="rs-heart ${favs.has(key) ? 'is-on' : ''}" type="button" data-key="${key}" aria-label="Favorite">
+                  <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+                </button>
+              </div>
+              <span class="rs-brand">${esc(n.brand.toUpperCase())}</span>
+              <h3 class="rs-model" title="${esc(n.model)}">${esc(n.model)}</h3>
+              <p class="rs-price-tag"><span class="price-from">ราคาเริ่มต้น</span> ${fmt(n.price)}</p>
+            </div>
+          </div>
+          <div class="rs-specs">
+            <span>${esc(n.cpu)} (${n.cpu_cores} คอร์)</span><span>RAM ${n.ram_gb}GB</span>
+            <span>${esc(gpu)}</span><span>SSD ${n.ssd_gb >= 1024 ? n.ssd_gb / 1024 + 'TB' : n.ssd_gb + 'GB'}</span>
+            <span>${esc(n.display)}</span>
+          </div>
+          <details class="rs-starbox">
+            <summary>ความเข้ากันได้รายโปรแกรม (${n.levels.reduce((s, l) => s + l.level, 0)}/${n.levels.length * 3} ดาว)</summary>
+            <ul class="rs-starlist">${starRows}</ul>
+          </details>
+          <a class="rs-detail" href="${MS.detailUrl(n.nb_id, { major_id: majorId, years })}">รายละเอียดเพิ่มเติม (View Details)
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </article>`;
+    }
+
+    function render() {
+      let list, mode;
+      if (applied) {
+        mode = 'price';
+        list = inRange(applied.min, applied.max).sort((a, b) => a.price - b.price);
+        $('rangePill').textContent = fmt(applied.min) + ' – ' + fmt(applied.max);
+        $('rangePill').hidden = false;
+        $('infoText').textContent = 'กรองราคา: ' + fmt(applied.min) + ' – ' + fmt(applied.max) +
+          ' • เรียงจากราคาต่ำสุด → สูงสุด (พบ ' + list.length + ' รุ่นที่ผ่านเกณฑ์ Match ≥ 80%)';
+      } else {
+        mode = 'all';
+        list = [...matched];   // match.php เรียงมาแล้ว: % มากไปน้อย ถ้าเท่ากันราคาถูกก่อน
+        $('rangePill').hidden = true;
+        $('infoText').textContent = 'แสดงผลการจับคู่โน้ตบุ๊กที่ผ่านเกณฑ์ Match Score ≥ 80% และไม่มีโปรแกรมไหนได้ 0 ดาว';
+      }
+      $('countBadge').textContent = list.length + ' Matches';
+      $('resultHead').textContent = 'ผลการจับคู่สเปก (' + list.length + ' รุ่น)';
+      $('tabPrice').classList.toggle('is-active', !!applied || !$('pricePanel').hidden);
+      $('tabAll').classList.toggle('is-active', !applied && $('pricePanel').hidden);
+
+      let empty = '';
+      if (loadError) empty = loadError;
+      else if (!matched.length) empty = 'ยังไม่มีโน้ตบุ๊กที่ผ่านเกณฑ์สำหรับสาขา/ชั้นปีนี้ ลองเลือกแบรนด์เพิ่ม หรือเลือกชั้นปีให้น้อยลงดูนะ';
+      else if (!list.length) empty = 'ไม่พบโน้ตบุ๊กในช่วงราคานี้ ลองขยายช่วงราคาดูนะ';
+      $('list').innerHTML = empty
+        ? `<p class="rs-empty">${empty}</p>`
+        : list.map((n, i) => card(n, i, mode)).join('');
+    }
+
+    // ---------- ปุ่มหัวใจ: บันทึก/ลบ ในตาราง Favorite ----------
+    document.addEventListener('click', async e => {
+      const h = e.target.closest('.rs-heart');
+      if (!h) return;
+      const id = +h.dataset.key;
+      h.disabled = true;
+      try {
+        const r = await MS.api('favorite.php', { nb_id: id, action: 'toggle' });
+        r.is_favorite ? favs.add(id) : favs.delete(id);
+        h.classList.toggle('is-on', r.is_favorite);
+      } catch (err) { if (err.message !== 'not_logged_in') alert(err.message); }
+      finally { h.disabled = false; }
+    });
+
+    // โหลดรายการโปรดเดิม เพื่อให้หัวใจที่เคยกดไว้เป็นสีแดง (ถ้ายังไม่ล็อกอินก็ข้ามไป)
+    const favLoad = fetch('favorite.php').then(r => r.ok ? r.json() : null)
+      .then(d => { if (d && d.ok) d.favorites.forEach(f => favs.add(f.nb_id)); })
+      .catch(() => {});
+
+    // ---------- โหลดผลจาก match.php ----------
+    $('list').innerHTML = '<p class="rs-empty">กำลังจับคู่โน้ตบุ๊ก...</p>';
+    const params = new URLSearchParams({ major_id: majorId, years: years.join(','), brands: brands.join(',') });
+    // บันทึกการค้นหาลง UserData เฉพาะครั้งแรกที่มาจากหน้า Matching
+    // (มาจากหน้า History หรือกดรีเฟรช จะมีเลข ud แล้ว ไม่บันทึกซ้ำ)
+    if (!userdataId && q.get('from') !== 'history') params.set('save', '1');
+    Promise.all([fetch('match.php?' + params).then(r => r.json()), favLoad])
+      .then(([res]) => {
+        if (!res.ok) throw new Error(res.message || 'match failed');
+        programs = res.programs;
+        matched  = res.notebooks;
+        if (res.userdata_id) {
+          userdataId = String(res.userdata_id);
+          q.set('ud', userdataId);
+          history.replaceState(null, '', 'results.html?' + q);   // กันบันทึกซ้ำตอนกดรีเฟรช
+        }
+      })
+      .catch(err => {
+        loadError = err.message && err.message !== 'match failed' && !/JSON|fetch/i.test(err.message)
+          ? err.message
+          : 'โหลดผลการจับคู่ไม่ได้ ตรวจว่าเปิดหน้านี้ผ่าน localhost/MajorSpec/ และ XAMPP เปิด MySQL อยู่';
+      })
+      .finally(() => {
+        renderPrograms();
+        setupSlider();
+        // มาจากหน้า History พร้อมช่วงราคาเดิม -> ใช้ตัวกรองราคานั้นเลย
+        const pmin = q.get('price_min'), pmax = q.get('price_max');
+        if (pmin !== null && pmax !== null && matched.length) {
+          applied = { min: +pmin, max: +pmax };
+          minR.value = Math.max(lo, +pmin); maxR.value = Math.min(hi, +pmax);
+        }
+        updateSlider();
+        render();
+      });
+  </script>
+</body>
+</html>

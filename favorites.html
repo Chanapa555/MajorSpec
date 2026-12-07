@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MajorSpec | My Favorites</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="matching.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body class="mt-body">
+  <div class="mt-app">
+
+    <!-- ===== Header ===== -->
+    <header class="mt-header">
+      <div class="ms-head-left">
+        <div class="mt-brand">
+          <svg class="mt-brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#6B0F1A"/>
+            <rect x="6.5" y="7" width="11" height="7" rx="1" fill="none" stroke="#fff" stroke-width="1.6"/>
+            <path d="M5 17h14" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>MajorSpec</span>
+        </div>
+      </div>
+      <button class="mt-icon-btn" type="button" data-account aria-label="บัญชีผู้ใช้งาน">
+        <svg viewBox="0 0 24 24"><path d="M15 8V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><path d="M10 12h10M17 9l3 3-3 3"/></svg>
+      </button>
+    </header>
+
+    <main class="mt-main">
+      <div class="ms-title-row">
+        <h1 class="ms-title">My Favorites</h1>
+        <span class="ms-pill ms-pill-blue" id="countPill">0 รายการ</span>
+      </div>
+      <p class="ms-sub">โน้ตบุ๊กที่คุณกดหัวใจเก็บไว้ (Your saved notebooks)</p>
+      <div class="fv-list" id="list"><p class="ms-empty">กำลังโหลด...</p></div>
+    </main>
+
+    <!-- ===== Bottom navigation ===== -->
+    <nav class="mt-nav">
+      <a class="mt-nav-item" href="matching.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+        Matching
+      </a>
+      <a class="mt-nav-item is-active" href="favorites.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        Favorites
+      </a>
+      <a class="mt-nav-item" href="history.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        History
+      </a>
+    </nav>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    // =========================================================
+    // หน้ารายการโปรด: ดึงจาก favorite.php (ตาราง Favorite)
+    // =========================================================
+    const { esc, fmt, api, nbImage, specChips, thaiTime, detailUrl } = MS;
+    const list = document.getElementById('list');
+    let items = [];
+
+    function render() {
+      document.getElementById('countPill').textContent = items.length + ' รายการ';
+      list.innerHTML = items.length ? items.map(n => `
+        <article class="fv-card" data-id="${n.nb_id}">
+          <div class="fv-top">
+            ${nbImage(n)}
+            <div class="fv-info">
+              <div class="fv-row">
+                <span class="fv-price"><span class="price-from">ราคาเริ่มต้น</span> ${fmt(n.price)}</span>
+                <span class="ms-pill ms-pill-cream">${esc(n.brand)}</span>
+              </div>
+              <p class="fv-model" title="${esc(n.model)}">${esc(n.model)}</p>
+              <div class="ms-chips">${specChips(n)}</div>
+            </div>
+          </div>
+          <div class="fv-actions">
+            <span class="fv-time">บันทึกเมื่อ ${thaiTime(n.saved_at)}</span>
+            <button type="button" class="ms-btn ms-btn-ghost ms-btn-small fv-remove" data-remove="${n.nb_id}">♥ Remove</button>
+            <a class="ms-btn ms-btn-small" href="${detailUrl(n.nb_id)}">View Detail →</a>
+          </div>
+        </article>`).join('')
+        : `<div class="ms-empty">ยังไม่มีรายการโปรด<br>กดหัวใจที่โน้ตบุ๊กในหน้าผลการจับคู่ หรือหน้ารายละเอียด เพื่อเก็บไว้ที่นี่
+             <br><a class="ms-btn" href="matching.html">ไปหาโน้ตบุ๊ก</a></div>`;
+    }
+
+    list.addEventListener('click', async e => {
+      const b = e.target.closest('[data-remove]');
+      if (!b) return;
+      const id = +b.dataset.remove;
+      b.disabled = true;
+      try {
+        await api('favorite.php', { nb_id: id, action: 'remove' });
+        items = items.filter(n => n.nb_id !== id);
+        render();
+      } catch (err) { alert(err.message); b.disabled = false; }
+    });
+
+    api('favorite.php')
+      .then(d => { items = d.favorites; render(); })
+      .catch(e => { list.innerHTML = `<p class="ms-empty">${esc(e.message)}</p>`; });
+  </script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+:root {
+  --bg: #f5efdc;
+  --card: #ffffff;
+  --input-bg: #faf7ef;
+  --maroon: #5a0a15;
+  --maroon-dark: #4a0710;
+  --text: #1c1417;
+  --muted: #6f6a66;
+  --line: #ece5d3;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ===== หน้าจอ (ขนาดแบบมือถือ) ===== */
+.screen {
+  width: 100%;
+  max-width: 420px;
+  min-height: 100vh;
+  padding: 72px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ===== โลโก้ ===== */
+.brand {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.brand__logo {
+  width: 120px;
+  height: auto;
+  display: block;
+  margin: 0 auto 10px;
+  filter: drop-shadow(0 3px 3px rgba(74, 7, 16, 0.25));
+}
+
+.brand__name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #8a1f2b;
+}
+
+/* ===== การ์ดฟอร์ม ===== */
+.card {
+  width: 100%;
+  padding: 24px 20px 28px;
+  background: var(--card);
+  border-radius: 28px;
+  box-shadow: 0 10px 30px rgba(90, 10, 21, 0.08);
+}
+
+.field + .field {
+  margin-top: 14px;
+}
+
+.field__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 14px;
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input:focus-within {
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 3px rgba(90, 10, 21, 0.15);
+}
+
+.input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--text);
+}
+
+.input input::placeholder {
+  color: #a39d95;
+}
+
+.input__icon,
+.input__toggle svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.input__toggle {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.input__toggle:focus-visible {
+  outline: 2px solid var(--maroon);
+  outline-offset: 2px;
+}
+
+/* ===== ปุ่ม Log In ===== */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 50px;
+  margin-top: 24px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--maroon);
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 16px rgba(90, 10, 21, 0.3);
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn:hover {
+  background: var(--maroon-dark);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:focus-visible {
+  outline: 3px solid rgba(90, 10, 21, 0.4);
+  outline-offset: 3px;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ===== ลิงก์สมัครสมาชิก ===== */
+.switch {
+  margin-top: auto;
+  padding-top: 40px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.switch a {
+  color: var(--maroon);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.switch a:hover {
+  text-decoration: underline;
+}
+
+/* ===== กล่องแจ้งเตือนตอน Log In ===== */
+.alert {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  background: #fbeceb;
+  border: 1px solid #f0c9c6;
+  border-left: 4px solid var(--maroon);
+  border-radius: 12px;
+}
+
+.alert[hidden] {
+  display: none;
+}
+
+.alert__icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--maroon);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.alert__title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--maroon);
+  margin-bottom: 2px;
+}
+
+.alert__text {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.alert__text a {
+  color: var(--maroon);
+  font-weight: 700;
+}
+
+.alert--shake {
+  animation: shake 0.35s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+/* ลิงก์ Sign Up ด้านล่างเด้งเบาๆ ให้คนเห็น */
+.switch__link--pulse {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(90, 10, 21, 0.1);
+  animation: pulse 1.2s ease-in-out 3;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}

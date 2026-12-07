@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MajorSpec | History</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="matching.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body class="mt-body">
+  <div class="mt-app">
+
+    <!-- ===== Header ===== -->
+    <header class="mt-header">
+      <div class="ms-head-left">
+        <div class="mt-brand">
+          <svg class="mt-brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#6B0F1A"/>
+            <rect x="6.5" y="7" width="11" height="7" rx="1" fill="none" stroke="#fff" stroke-width="1.6"/>
+            <path d="M5 17h14" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>MajorSpec</span>
+        </div>
+      </div>
+      <button class="mt-icon-btn" type="button" data-account aria-label="บัญชีผู้ใช้งาน">
+        <svg viewBox="0 0 24 24"><path d="M15 8V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><path d="M10 12h10M17 9l3 3-3 3"/></svg>
+      </button>
+    </header>
+
+    <main class="mt-main">
+      <div class="ms-title-row">
+        <h1 class="ms-title">History</h1>
+        <button type="button" class="ms-btn ms-btn-ghost ms-btn-small" id="clearBtn">🗑 Clear All</button>
+      </div>
+      <p class="ms-sub">ประวัติการค้นหาและการเข้าชม 30 วันล่าสุด</p>
+
+      <div class="hs-tabs" role="tablist">
+        <button type="button" class="hs-tab is-active" data-tab="searches" role="tab">
+          ✦ Match History <span class="hs-count" id="cntSearches">0</span>
+        </button>
+        <button type="button" class="hs-tab" data-tab="views" role="tab">
+          👁 Viewed Notebooks <span class="hs-count" id="cntViews">0</span>
+        </button>
+      </div>
+
+      <p class="hs-caption"><span id="caption"></span><span>เรียงตามล่าสุด</span></p>
+      <div class="hs-list" id="list"><p class="ms-empty">กำลังโหลด...</p></div>
+      <p class="ms-foot-note">แสดงประวัติ 30 วันล่าสุด</p>
+    </main>
+
+    <!-- ===== Bottom navigation ===== -->
+    <nav class="mt-nav">
+      <a class="mt-nav-item" href="matching.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+        Matching
+      </a>
+      <a class="mt-nav-item" href="favorites.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        Favorites
+      </a>
+      <a class="mt-nav-item is-active" href="history.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        History
+      </a>
+    </nav>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    // =========================================================
+    // หน้าประวัติ: ดึงจาก history.php
+    //   Match History    = ตาราง UserData (+ UserData_Year, UserData_Brand)
+    //   Viewed Notebooks = ตาราง ViewHistory
+    // =========================================================
+    const { esc, fmt, api, nbImage, specChips, thaiTime, detailUrl } = MS;
+    const list = document.getElementById('list');
+    let data = { searches: [], views: [] };
+    let tab = new URLSearchParams(location.search).get('tab') === 'views' ? 'views' : 'searches';
+    const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
+    // ลิงก์ "ดูผลการค้นหาซ้ำ" -> หน้า results (from=history = ไม่บันทึกการค้นหาซ้ำ)
+    function replayUrl(s) {
+      const p = new URLSearchParams({
+        major_id: s.major_id, major: s.major, faculty: s.faculty, years: s.years.join(','),
+        all_years: s.all_years ? '1' : '0', brands: s.brands.join(','), from: 'history', ud: s.userdata_id,
+      });
+      if (s.price_min !== null && s.price_max !== null) { p.set('price_min', s.price_min); p.set('price_max', s.price_max); }
+      return 'results.html?' + p;
+    }
+
+    function searchCard(s) {
+      const price = s.price_min !== null && s.price_max !== null
+        ? `<span class="ms-pill ms-pill-blue">${fmt(s.price_min)} - ${fmt(s.price_max)}</span>` : '<span class="ms-pill ms-pill-blue">ทุกช่วงราคา</span>';
+      const top = s.top ? `
+        <div class="hs-top">
+          <div class="hs-top-head"><span>✦ ผลลัพธ์อันดับ 1 (Top Match)</span><span class="ms-pill ms-pill-green">${s.top.match_percent}% Match</span></div>
+          <div class="hs-top-model"><span>${esc(s.top.brand + ' ' + s.top.model)}</span><span><span class="price-from">ราคาเริ่มต้น</span> ${fmt(s.top.price)}</span></div>
+          <p class="hs-top-spec">${esc(s.top.cpu)} • ${esc(s.top.gpu)} • ${s.top.ram_gb}GB • พบทั้งหมด ${s.match_count} รุ่น</p>
+        </div>` : '<div class="hs-top"><span class="hs-top-spec">ไม่พบโน้ตบุ๊กที่ผ่านเกณฑ์จากเงื่อนไขนี้</span></div>';
+      return `
+        <article class="hs-card">
+          <div class="hs-card-head">
+            <span class="hs-time">${CLOCK}${thaiTime(s.searched_at)}</span>
+            <button type="button" class="ms-x" data-del-search="${s.userdata_id}" aria-label="ลบรายการนี้">✕</button>
+          </div>
+          <div class="ms-chips"><span class="ms-pill ms-pill-cream">คณะ${esc(s.faculty)}</span>${price}</div>
+          <p class="hs-major">สาขา${esc(s.major)}</p>
+          <p class="hs-line"><b>ชั้นปี:</b> ${s.all_years ? 'ทุกชั้นปี (' + s.years.join(', ') + ')' : s.years.join(', ')}</p>
+          <p class="hs-line"><b>แบรนด์:</b> ${esc(s.brands.join(', '))}</p>
+          <div class="hs-line"><b>โปรแกรม:</b> <div class="ms-chips" style="margin-top:4px">${s.programs.map(p => `<span>${esc(p)}</span>`).join('')}</div></div>
+          ${top}
+          <div class="hs-actions"><a class="ms-btn" href="${replayUrl(s)}">⟳ Match Again</a></div>
+        </article>`;
+    }
+
+    function viewCard(n) {
+      return `
+        <article class="hs-card">
+          <div class="hs-card-head">
+            <span class="hs-time">${CLOCK}เข้าชมเมื่อ ${thaiTime(n.viewed_at)}${n.view_count > 1 ? ' • ดู ' + n.view_count + ' ครั้ง' : ''}</span>
+            <button type="button" class="ms-x" data-del-view="${n.nb_id}" aria-label="ลบรายการนี้">✕</button>
+          </div>
+          <div class="fv-top">
+            ${nbImage(n)}
+            <div class="fv-info">
+              <div class="fv-row"><span class="fv-model" title="${esc(n.model)}">${esc(n.brand + ' ' + n.model)}</span></div>
+              <p class="fv-price"><span class="price-from">ราคาเริ่มต้น</span> ${fmt(n.price)}</p>
+              <div class="ms-chips" style="margin-top:6px">${specChips(n)}</div>
+            </div>
+          </div>
+          <div class="hs-actions" style="margin-top:12px">
+            <a class="ms-btn" href="${detailUrl(n.nb_id)}">View Detail</a>
+            <button type="button" class="ms-heart-btn ${n.is_favorite ? 'is-on' : ''}" data-fav="${n.nb_id}" aria-label="Favorite">
+              <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+            </button>
+          </div>
+        </article>`;
+    }
+
+    function render() {
+      document.getElementById('cntSearches').textContent = data.searches.length;
+      document.getElementById('cntViews').textContent = data.views.length;
+      document.querySelectorAll('.hs-tab').forEach(t => t.classList.toggle('is-active', t.dataset.tab === tab));
+      const items = data[tab];
+      document.getElementById('caption').textContent = tab === 'searches'
+        ? `ประวัติการค้นหาและจับคู่ล่าสุด (${items.length} ครั้ง)` : `ประวัติการเข้าชมล่าสุด (${items.length} รายการ)`;
+      document.getElementById('clearBtn').disabled = !data.searches.length && !data.views.length;
+      list.innerHTML = items.length
+        ? items.map(tab === 'searches' ? searchCard : viewCard).join('')
+        : `<div class="ms-empty">${tab === 'searches' ? 'ยังไม่มีประวัติการค้นหา' : 'ยังไม่มีประวัติการเข้าชม'}
+             <br><a class="ms-btn" href="matching.html">ไปค้นหาโน้ตบุ๊ก</a></div>`;
+    }
+
+    document.querySelectorAll('.hs-tab').forEach(t => t.addEventListener('click', () => { tab = t.dataset.tab; render(); }));
+
+    // Clear All = ลบทั้ง Match History และ Viewed Notebooks (รายการโปรดไม่ถูกลบ)
+    document.getElementById('clearBtn').addEventListener('click', async () => {
+      if (!confirm('ลบประวัติทั้งหมดใช่ไหม?\n(ทั้ง Match History และ Viewed Notebooks — รายการโปรดจะไม่ถูกลบ)')) return;
+      try {
+        await api('history.php', { action: 'clear_all' });
+        await load();   // โหลดจากดาต้าเบสใหม่ ให้เห็นผลจริงหลังลบ
+      } catch (e) { alert(e.message); }
+    });
+
+    list.addEventListener('click', async e => {
+      const ds = e.target.closest('[data-del-search]'), dv = e.target.closest('[data-del-view]'), fv = e.target.closest('[data-fav]');
+      try {
+        if (ds) {
+          const id = +ds.dataset.delSearch;
+          await api('history.php', { action: 'delete_search', userdata_id: id });
+          await load();
+        } else if (dv) {
+          const id = +dv.dataset.delView;
+          await api('history.php', { action: 'delete_view', nb_id: id });
+          await load();
+        } else if (fv) {
+          const id = +fv.dataset.fav;
+          const r = await api('favorite.php', { nb_id: id, action: 'toggle' });
+          data.views.forEach(n => { if (n.nb_id === id) n.is_favorite = r.is_favorite; });
+          fv.classList.toggle('is-on', r.is_favorite);
+        }
+      } catch (err) { alert(err.message); }
+    });
+
+    function load() {
+      return api('history.php?t=' + Date.now())   // t = กันเบราว์เซอร์ใช้ผลเก่า
+        .then(d => { data = d; render(); })
+        .catch(e => { list.innerHTML = `<p class="ms-empty">${esc(e.message)}</p>`; });
+    }
+    load();
+    // กดปุ่ม Back กลับมาหน้านี้ -> โหลดใหม่ ไม่ใช้หน้าที่เบราว์เซอร์จำไว้
+    window.addEventListener('pageshow', e => { if (e.persisted) load(); });
+  </script>
+</body>
+</html>

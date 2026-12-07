@@ -1,0 +1,157 @@
+/* ===== MajorSpec – Create Account page ===== */
+:root {
+  --cream: #F5EEDC;
+  --maroon: #5A0A14;
+  --maroon-text: #6B0F1A;
+  --ink: #1F1A17;
+  --muted: #6E655C;
+  --field-bg: #FAF6EE;
+  --field-border: #EDE6D8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.su-body {
+  font-family: 'Inter', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+.su-screen {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 20px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* โลโก้มุมซ้ายบน */
+.su-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--maroon-text);
+  margin-bottom: 28px;
+}
+.su-brand-icon { width: 24px; height: 24px; }
+
+.su-title {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--maroon-text);
+  letter-spacing: -0.5px;
+  margin-bottom: 10px;
+}
+.su-subtitle {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+/* การ์ดขาว */
+.su-card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 26px 22px;
+  box-shadow: 0 10px 30px rgba(90, 10, 20, 0.08);
+}
+
+.su-field { margin-bottom: 18px; }
+.su-field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.su-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: 12px;
+  padding: 0 14px;
+  height: 48px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.su-input:focus-within {
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 3px rgba(90, 10, 20, 0.12);
+}
+.su-input svg {
+  width: 18px; height: 18px; flex-shrink: 0;
+  fill: none; stroke: var(--muted); stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.su-input input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: var(--ink);
+}
+.su-input input::placeholder { color: #A39A8F; }
+
+.su-eye {
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  padding: 4px;
+}
+
+.su-error {
+  min-height: 18px;
+  font-size: 13px;
+  color: #B42318;
+  margin: -4px 0 8px;
+}
+
+.su-btn {
+  width: 100%;
+  height: 52px;
+  border: none;
+  border-radius: 14px;
+  background: var(--maroon);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(90, 10, 20, 0.28);
+  transition: transform .1s, background .15s;
+}
+.su-btn:hover { background: #470810; }
+.su-btn:active { transform: translateY(1px); }
+.su-btn svg {
+  width: 18px; height: 18px;
+  fill: none; stroke: #fff; stroke-width: 2.2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.su-footer {
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 28px;
+}
+.su-footer a {
+  color: var(--maroon-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.su-footer a:hover { text-decoration: underline; }

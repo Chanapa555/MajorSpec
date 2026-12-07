@@ -1,0 +1,21 @@
+# =====================================================
+# MajorSpec : กันคนนอกเปิดไฟล์ที่ไม่ควรเห็น (วางไว้ใน C:\xampp\htdocs\MajorSpec\)
+# =====================================================
+
+# 1) ห้ามโชว์รายชื่อไฟล์ในโฟลเดอร์ (เช่น เปิด /MajorSpec/images/ แล้วเห็นไฟล์ทั้งหมด)
+Options -Indexes
+
+# 2) ห้ามดาวน์โหลดไฟล์ SQL / zip / เอกสาร / สคริปต์ที่วางไว้ในโฟลเดอร์นี้
+<FilesMatch "\.(sql|zip|rar|7z|bat|cmd|exe|docx?|xlsx?|pptx?|pdf|md|txt|log|bak|ini|json|py)$">
+    Require all denied
+</FilesMatch>
+
+# 3) ไฟล์ PHP ที่ใช้ภายในเท่านั้น (ถูก require จากไฟล์อื่น) ห้ามเปิดตรงจากเบราว์เซอร์
+<FilesMatch "^(db|auth|mailer|mail_config|match_lib)\.php$">
+    Require all denied
+</FilesMatch>
+
+# 4) โฟลเดอร์ไลบรารี PHPMailer ห้ามเปิดจากเบราว์เซอร์
+<If "%{REQUEST_URI} =~ m#/PHPMailer/#i">
+    Require all denied
+</If>

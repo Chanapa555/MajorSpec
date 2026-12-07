@@ -1,0 +1,272 @@
+/* ===== MajorSpec – หน้า Matches for You (ใช้คู่กับ matching.css) ===== */
+
+.rs-head-left { display: flex; align-items: center; gap: 6px; }
+.rs-head-left .mt-icon-btn svg { stroke-width: 2.2; }
+
+.rs-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.rs-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--maroon-text);
+  letter-spacing: -0.4px;
+}
+
+/* ----- summary card ----- */
+.rs-summary { padding: 16px; }
+.rs-summary-top { display: flex; gap: 12px; align-items: flex-start; }
+.rs-summary-icon {
+  width: 40px; height: 40px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 12px;
+  background: var(--field);
+}
+.rs-summary-icon svg {
+  width: 20px; height: 20px;
+  fill: none; stroke: var(--maroon-text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.rs-faculty { font-weight: 700; font-size: 15px; }
+.rs-sub { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.rs-prog-row {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.rs-prog-empty { font-size: 12px; color: var(--muted); }
+
+/* ----- result head + tabs ----- */
+.rs-result-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 4px 0 10px;
+}
+.rs-h2 { font-size: 16px; font-weight: 700; }
+.rs-range-pill {
+  font-size: 12px; font-weight: 700; color: #3557a8;
+  background: #e8eefb; padding: 4px 10px; border-radius: 8px; white-space: nowrap;
+}
+
+.rs-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  background: #ece4cf;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+.rs-tab {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.rs-tab svg {
+  width: 16px; height: 16px; flex-shrink: 0;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+}
+.rs-tab.is-active { background: var(--maroon); color: #fff; box-shadow: 0 4px 10px rgba(90,10,21,.25); }
+
+/* ----- price panel ----- */
+.rs-price { padding: 18px 16px; }
+.rs-price-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.rs-price-title { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+.rs-price-title svg {
+  width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round;
+}
+.rs-live {
+  font-size: 12px; font-weight: 700; color: var(--green);
+  background: var(--green-bg); padding: 4px 10px; border-radius: 999px;
+}
+
+.rs-price-values { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 18px; }
+.rs-val {
+  flex: 1;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.rs-val-right { text-align: right; }
+.rs-val-label { display: block; font-size: 11px; color: var(--muted); }
+.rs-val-num { font-size: 17px; font-weight: 800; color: var(--maroon-text); }
+.rs-dash { color: var(--muted); padding-bottom: 12px; }
+
+/* dual-handle slider */
+.rs-slider { position: relative; height: 28px; margin: 0 10px; }
+.rs-track, .rs-fill {
+  position: absolute; top: 50%; height: 6px; transform: translateY(-50%); border-radius: 999px;
+}
+.rs-track { left: 0; right: 0; background: var(--line); }
+.rs-fill { background: var(--maroon); }
+.rs-slider input[type=range] {
+  position: absolute; left: -10px; right: -10px; top: 0;
+  width: calc(100% + 20px); height: 28px;
+  margin: 0; background: none;
+  pointer-events: none;
+  -webkit-appearance: none; appearance: none;
+  z-index: 3;
+}
+.rs-slider input[type=range]::-webkit-slider-runnable-track { background: none; height: 28px; }
+.rs-slider input[type=range]::-moz-range-track { background: none; }
+.rs-slider input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  pointer-events: auto;
+  width: 24px; height: 24px; margin-top: 2px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--maroon);
+  box-shadow: 0 2px 6px rgba(90,10,21,.3);
+  cursor: grab;
+}
+.rs-slider input[type=range]::-moz-range-thumb {
+  pointer-events: auto;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--maroon);
+  box-shadow: 0 2px 6px rgba(90,10,21,.3);
+  cursor: grab;
+}
+.rs-slider input[type=range]:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.1); }
+.rs-slider input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid rgba(90,10,21,.35); outline-offset: 2px; }
+
+.rs-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin: 6px 0 16px; }
+
+.rs-price-actions { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+.rs-btn-ghost, .rs-btn-main {
+  height: 44px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px;
+}
+.rs-btn-ghost { background: var(--field); border: 1px solid var(--line); color: var(--text); }
+.rs-btn-ghost svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.rs-btn-main { background: var(--maroon); border: 0; color: #fff; }
+.rs-btn-main:hover { background: #470810; }
+
+/* ----- info line ----- */
+.rs-info {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 12px; color: var(--muted); line-height: 1.5;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
+}
+.rs-info svg { width: 16px; height: 16px; flex-shrink: 0; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* ----- notebook cards ----- */
+.rs-list { display: flex; flex-direction: column; gap: 14px; }
+.rs-card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: 0 8px 24px rgba(90, 10, 21, 0.06);
+}
+.rs-card-top { display: flex; gap: 12px; }
+.rs-img {
+  position: relative;
+  width: 112px; height: 96px; flex-shrink: 0;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  overflow: hidden;
+}
+.rs-img svg { width: 60px; fill: none; stroke: rgba(255,255,255,.9); stroke-width: 2.4; stroke-linejoin: round; }
+.rs-img-lenovo { background: linear-gradient(135deg, #2b1055, #d53a9d); }
+.rs-img-dell   { background: linear-gradient(135deg, #0f2027, #2c7da0); }
+.rs-img-hp     { background: linear-gradient(135deg, #1d2b64, #5b7db1); }
+.rs-img-asus   { background: linear-gradient(135deg, #200122, #6f0000); }
+.rs-img-acer   { background: linear-gradient(135deg, #0b3d0b, #4ca64c); }
+.rs-img-tag {
+  position: absolute; top: 6px; left: 6px;
+  font-size: 10px; font-weight: 800;
+  background: rgba(0,0,0,.55); color: #fff;
+  padding: 3px 7px; border-radius: 6px;
+}
+
+.rs-card-info { flex: 1; min-width: 0; }
+.rs-card-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.rs-score {
+  font-size: 11px; font-weight: 700; line-height: 1.3;
+  color: var(--green); background: var(--green-bg);
+  padding: 4px 9px; border-radius: 999px;
+}
+.rs-score-top { border-radius: 10px; }
+.rs-heart { border: 0; background: none; padding: 2px; cursor: pointer; flex-shrink: 0; }
+.rs-heart svg { width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; }
+.rs-heart.is-on svg { fill: #c9184a; stroke: #c9184a; }
+
+.rs-brand {
+  display: inline-block;
+  font-size: 10px; font-weight: 800; letter-spacing: .5px;
+  color: var(--maroon-text); background: #f6e7e3;
+  padding: 2px 6px; border-radius: 4px;
+}
+.rs-model {
+  font-size: 15px; font-weight: 700; margin-top: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.rs-price-tag { font-size: 17px; font-weight: 800; color: var(--maroon-text); margin-top: 2px; }
+
+.rs-specs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 12px 0; padding-top: 12px; border-top: 1px solid var(--line);
+}
+.rs-specs span {
+  font-size: 11px; font-weight: 600;
+  border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px;
+}
+.rs-detail {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 13px; font-weight: 700; color: var(--maroon-text); text-decoration: none;
+}
+.rs-detail svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.rs-empty {
+  text-align: center; font-size: 14px; color: var(--muted);
+  background: var(--card); border-radius: 16px; padding: 28px 16px;
+}
+
+/* ----- รูปจริง / โลโก้โปรแกรม / ดาว (ข้อมูลจาก match.php) ----- */
+.rs-photo {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  background: #fff;
+  padding: 6px;
+}
+.rs-img-tag { z-index: 2; }
+
+.rs-prog {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600;
+  background: var(--field); border: 1px solid var(--line);
+  border-radius: 999px; padding: 3px 10px 3px 4px;
+}
+.rs-logo { width: 18px; height: 18px; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
+
+.rs-starbox { margin-bottom: 12px; }
+.rs-starbox summary {
+  cursor: pointer; font-size: 12px; font-weight: 700; color: var(--maroon-text);
+  padding: 6px 0;
+}
+.rs-starlist {
+  list-style: none; margin: 6px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px;
+}
+.rs-starlist li {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; background: var(--field); border-radius: 8px; padding: 5px 8px;
+}
+.rs-star-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs-stars { color: #e0a100; letter-spacing: 1px; white-space: nowrap; }
+.rs-stars-off { color: #d8d2c4; }

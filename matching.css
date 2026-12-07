@@ -1,0 +1,313 @@
+/* ===== MajorSpec – หน้า Matching ===== */
+:root {
+  --bg: #f5efdc;
+  --card: #ffffff;
+  --field: #faf7ef;
+  --line: #ece5d3;
+  --maroon: #5a0a15;
+  --maroon-text: #6b0f1a;
+  --text: #1c1417;
+  --muted: #6f6a66;
+  --green-bg: #e3f1e4;
+  --green: #2f7a3a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.mt-body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", "Noto Sans Thai", system-ui, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+
+.mt-app {
+  width: 100%;
+  max-width: 440px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ----- header ----- */
+.mt-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 14px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.mt-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--maroon-text);
+}
+.mt-brand-icon { width: 30px; height: 30px; }
+.mt-icon-btn {
+  border: 0;
+  background: none;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+}
+.mt-icon-btn svg {
+  width: 24px; height: 24px;
+  fill: none; stroke: var(--maroon-text); stroke-width: 2; stroke-linecap: round;
+}
+
+/* ----- main ----- */
+.mt-main {
+  flex: 1;
+  padding: 20px 18px 110px;
+}
+.mt-title {
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--maroon-text);
+  margin-bottom: 18px;
+  letter-spacing: -0.5px;
+}
+
+.mt-card {
+  background: var(--card);
+  border-radius: 22px;
+  padding: 20px 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(90, 10, 21, 0.06);
+}
+
+.mt-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 4px 0 8px;
+}
+.mt-select + .mt-label { margin-top: 16px; }
+
+/* ----- dropdown ----- */
+.mt-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 14px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.mt-select:focus-within {
+  border-color: var(--maroon);
+  box-shadow: 0 0 0 3px rgba(90, 10, 21, 0.12);
+}
+.mt-select svg {
+  width: 18px; height: 18px; flex-shrink: 0;
+  fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.mt-select select {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding-right: 22px;
+}
+.mt-caret { position: absolute; right: 14px; pointer-events: none; }
+
+/* ----- section head ----- */
+.mt-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 20px 0 12px;
+}
+.mt-card > .mt-section-head:first-child { margin-top: 0; }
+.mt-section-title {
+  display: flex;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.mt-section-title svg {
+  width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px;
+  fill: var(--muted); stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.mt-section-title svg rect, .mt-section-title svg path { fill: none; }
+.mt-badge {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #3557a8;
+  background: #e8eefb;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+/* ----- programs (placeholder) ----- */
+.mt-programs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.mt-placeholder {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--field);
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* ----- chips ----- */
+.mt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.mt-check { display: none; font-weight: 800; }
+.mt-chip.is-on {
+  background: var(--maroon);
+  border-color: var(--maroon);
+  color: #fff;
+}
+.mt-chip.is-on .mt-check { display: inline; }
+.mt-chip-all.is-on {
+  background: var(--green-bg);
+  border-color: var(--green-bg);
+  color: var(--green);
+}
+
+/* ----- match button ----- */
+.mt-match {
+  width: 100%;
+  height: 56px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--maroon);
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 10px 20px rgba(90, 10, 21, 0.25);
+}
+.mt-match:hover { background: #470810; }
+.mt-match svg, .mt-nav-item svg {
+  width: 20px; height: 20px;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.mt-error {
+  min-height: 20px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: #b42318;
+  text-align: center;
+}
+
+/* ----- bottom nav ----- */
+.mt-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 16px 14px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.mt-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 84px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+}
+.mt-nav-item svg { width: 24px; height: 24px; }
+.mt-nav-item.is-active {
+  background: var(--maroon);
+  color: #fff;
+}
+
+/* ----- การ์ดโปรแกรมที่ต้องใช้ (จาก get_programs.php) ----- */
+.mt-prog {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  min-width: 0;
+}
+.mt-prog-logo {
+  width: 38px; height: 38px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 800; color: var(--maroon-text);
+  overflow: hidden;
+}
+.mt-prog-logo img { width: 100%; height: 100%; object-fit: contain; }
+.mt-prog-text { display: flex; flex-direction: column; min-width: 0; }
+.mt-prog-name {
+  font-size: 13px; font-weight: 700; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mt-prog-year { font-size: 11px; color: var(--muted); }
+
+/* ----- ช่องเลือกที่ยังว่าง (placeholder) ----- */
+.mt-select select:invalid,
+.mt-select select:disabled { color: var(--muted); }
+.mt-select:has(select:disabled) { opacity: .7; }
+.mt-select select option { color: var(--text); }
+.mt-hint { font-size: 13px; color: var(--muted); padding: 4px 2px; }

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MajorSpec | Notebook Details</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="matching.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body class="mt-body">
+  <div class="mt-app">
+
+    <!-- ===== Header ===== -->
+    <header class="mt-header">
+      <div class="ms-head-left">
+        <a class="mt-icon-btn" href="#" id="backBtn" aria-label="Back">
+          <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        </a>
+        <div class="mt-brand">
+          <svg class="mt-brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#6B0F1A"/>
+            <rect x="6.5" y="7" width="11" height="7" rx="1" fill="none" stroke="#fff" stroke-width="1.6"/>
+            <path d="M5 17h14" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>MajorSpec</span>
+        </div>
+      </div>
+      <button class="mt-icon-btn" type="button" data-account aria-label="บัญชีผู้ใช้งาน">
+        <svg viewBox="0 0 24 24"><path d="M15 8V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><path d="M10 12h10M17 9l3 3-3 3"/></svg>
+      </button>
+    </header>
+
+    <main class="mt-main dt-main">
+      <div id="page"><p class="ms-empty">กำลังโหลดรายละเอียด...</p></div>
+    </main>
+
+    <div class="dt-favbar" id="favBar" hidden>
+      <button type="button" class="ms-btn" id="favBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        <span id="favText">Add to Favorites</span>
+      </button>
+    </div>
+
+    <!-- ===== Bottom navigation ===== -->
+    <nav class="mt-nav">
+      <a class="mt-nav-item" href="matching.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+        Matching
+      </a>
+      <a class="mt-nav-item" href="favorites.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        Favorites
+      </a>
+      <a class="mt-nav-item" href="history.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        History
+      </a>
+    </nav>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    // =========================================================
+    // หน้ารายละเอียดโน้ตบุ๊ก: ดึงจาก notebook.php และบันทึกประวัติการดู (record=1)
+    // =========================================================
+    const { esc, fmt, api, stars, nbImage, pgLogo, gpuText, ssdText } = MS;
+    const q = new URLSearchParams(location.search);
+    const nbId = q.get('nb_id');
+    const page = document.getElementById('page');
+
+    document.getElementById('backBtn').addEventListener('click', e => {
+      e.preventDefault();
+      if (history.length > 1) history.back(); else location.href = 'matching.html';
+    });
+
+    // แปลงหน่วยให้อ่านง่าย
+    const gb = mb => mb >= 1024 ? +(mb / 1024).toFixed(1) + 'GB' : mb + 'MB';
+    const SPEC = {
+      ram:     { label: 'RAM',      show: v => gb(v) },
+      cpu:     { label: 'CPU',      show: v => v + ' คอร์' },
+      gpu:     { label: 'การ์ดจอ',   show: v => v ? 'VRAM ' + gb(v) : 'ออนบอร์ด' },
+      disk:    { label: 'พื้นที่',     show: v => gb(v) },
+      display: { label: 'จอ',        show: v => v },
+    };
+    const res = s => { const m = String(s).match(/(\d+)\s*x\s*(\d+)/); return m ? [+m[1], +m[2]] : [0, 0]; };
+    const meets = (spec, have, need) => {
+      if (spec === 'display') { const a = res(have), b = res(need); return a[0] >= b[0] && a[1] >= b[1]; }
+      return have >= need;
+    };
+    const LEVEL = ['ไม่ผ่านสเปกขั้นต่ำ', 'ใช้งานได้ (ผ่านขั้นต่ำ)', 'ใช้งานได้ดี (ผ่านค่าแนะนำบางข้อ)', 'ลื่นไหล (ผ่านค่าแนะนำทุกข้อ)'];
+
+    function reqLine(r, raw) {
+      const have = raw[r.spec];
+      const haveText = r.spec === 'display' ? (res(have).join('x')) : SPEC[r.spec].show(have);
+      let cls = 'dt-ok', mark = '✓', note = '';
+      if (r.min !== null && !meets(r.spec, have, r.min)) { cls = 'dt-bad'; mark = '✗'; note = 'ต่ำกว่าขั้นต่ำ'; }
+      else if (r.rec !== null && !meets(r.spec, have, r.rec)) { cls = 'dt-mid'; mark = '•'; note = 'ยังไม่ถึงค่าแนะนำ'; }
+      const need = [r.min !== null ? 'ขั้นต่ำ ' + SPEC[r.spec].show(r.min) : '', r.rec !== null ? 'แนะนำ ' + SPEC[r.spec].show(r.rec) : '']
+        .filter(Boolean).join(' / ');
+      return `<li><b>${SPEC[r.spec].label}</b><span>${esc(need)} → เครื่องนี้ <span class="${cls}">${esc(haveText)} ${mark}</span> ${note ? '<span class="' + cls + '">' + note + '</span>' : ''}</span></li>`;
+    }
+
+    function render(d) {
+      const n = d.notebook, ctx = d.context;
+      document.title = 'MajorSpec | ' + n.brand + ' ' + n.model;
+
+      const matchChip = d.match_percent !== null
+        ? `<span class="ms-pill ${d.lowest_level > 0 && d.match_percent >= 80 ? 'ms-pill-maroon' : 'ms-pill-cream'} dt-match">
+             ${d.match_percent}% Match สำหรับ ${esc(ctx.major)}</span>` : '';
+      const ctxNote = ctx
+        ? `<p class="dt-context">${ctx.from_latest_search ? 'อ้างอิงจากการค้นหาล่าสุดของคุณ: ' : 'คำนวณจาก: '}
+             สาขา${esc(ctx.major)} • ชั้นปี ${ctx.years.join(', ')}
+             ${d.lowest_level === 0 ? '<br><b class="dt-bad">มีโปรแกรมที่เครื่องนี้ไม่ผ่านสเปกขั้นต่ำ จึงไม่อยู่ในรายการแนะนำ</b>' : ''}</p>`
+        : '<p class="dt-context">ยังไม่มีประวัติการค้นหา จึงยังคำนวณความเข้ากันได้รายโปรแกรมไม่ได้ ลองค้นหาที่หน้า Matching ก่อนนะ</p>';
+
+      const progs = d.programs.map(p => `
+        <div class="dt-prog dt-lv${p.level}">
+          <div class="dt-prog-row">${pgLogo(p)}<span class="dt-prog-name">${esc(p.name)}</span>${stars(p.level)}</div>
+          <div class="dt-bar"><i style="width:${Math.round(p.level / 3 * 100)}%"></i></div>
+          <span class="dt-lv-label">${LEVEL[p.level]}</span>
+          <ul class="dt-reqs">${p.requirements.map(r => reqLine(r, d.notebook_raw)).join('')}</ul>
+        </div>`).join('');
+
+      page.innerHTML = `
+        <section class="mt-card">
+          ${nbImage(n, 'dt-hero')}
+          ${matchChip}
+          <p class="dt-brand">${esc(n.brand.toUpperCase())}</p>
+          <h1 class="dt-model">${esc(n.model)}</h1>
+          <p class="dt-oneline">${esc(n.cpu)} / ${esc(gpuText(n))} / RAM ${n.ram_gb}GB / SSD ${ssdText(n.ssd_gb)}</p>
+          <p class="dt-price"><span class="price-from">ราคาเริ่มต้น</span> ${fmt(n.price)}</p>
+          ${ctxNote}
+        </section>
+
+        ${d.programs.length ? `
+        <section class="mt-card">
+          <div class="dt-sec-head">
+            <div><p class="dt-sec-title">ความเข้ากันได้ของโปรแกรม</p><p class="dt-sec-sub">(Software Compatibility)</p></div>
+            <span class="ms-pill ms-pill-green">${d.programs.reduce((s, p) => s + p.level, 0)}/${d.programs.length * 3} ดาว</span>
+          </div>
+          ${progs}
+        </section>` : ''}
+
+        <section class="mt-card">
+          <div class="dt-sec-head">
+            <div><p class="dt-sec-title">ตารางสเปกอย่างละเอียด</p><p class="dt-sec-sub">(Full Specifications)</p></div>
+          </div>
+          <div class="dt-specs">
+            <div class="dt-spec"><small>CPU (Processor)</small><b>${esc(n.cpu)}</b></div>
+            <div class="dt-spec"><small>จำนวนคอร์</small><b>${n.cpu_cores} คอร์</b></div>
+            <div class="dt-spec"><small>GPU (Graphics)</small><b>${esc(n.gpu)}</b></div>
+            <div class="dt-spec"><small>VRAM</small><b>${n.vram_gb ? n.vram_gb + 'GB' : 'ใช้ร่วมกับ RAM (ออนบอร์ด)'}</b></div>
+            <div class="dt-spec"><small>RAM (Memory)</small><b>${n.ram_gb}GB</b></div>
+            <div class="dt-spec"><small>SSD (Storage)</small><b>${ssdText(n.ssd_gb)}</b></div>
+            <div class="dt-spec dt-spec-wide"><small>Display (หน้าจอ)</small><b>${esc(n.display)}</b></div>
+          </div>
+        </section>`;
+
+      setFav(d.is_favorite);
+      document.getElementById('favBar').hidden = false;
+    }
+
+    // ---------- ปุ่ม Add to Favorites ----------
+    const favBtn = document.getElementById('favBtn');
+    function setFav(on) {
+      favBtn.classList.toggle('is-on', on);
+      document.getElementById('favText').textContent = on ? 'อยู่ในรายการโปรดแล้ว (กดเพื่อลบ)' : 'Add to Favorites';
+    }
+    favBtn.addEventListener('click', async () => {
+      favBtn.disabled = true;
+      try { const r = await api('favorite.php', { nb_id: +nbId, action: 'toggle' }); setFav(r.is_favorite); }
+      catch (e) { alert(e.message); }
+      finally { favBtn.disabled = false; }
+    });
+
+    // ---------- โหลดข้อมูล ----------
+    if (!nbId) {
+      page.innerHTML = '<p class="ms-empty">ไม่ได้ระบุโน้ตบุ๊ก<br><a class="ms-btn" href="matching.html">กลับไปหน้า Matching</a></p>';
+    } else {
+      const params = new URLSearchParams({ nb_id: nbId, record: '1' });
+      if (q.get('major_id') && q.get('years')) { params.set('major_id', q.get('major_id')); params.set('years', q.get('years')); }
+      api('notebook.php?' + params)
+        .then(render)
+        .catch(e => { page.innerHTML = `<p class="ms-empty">${esc(e.message)}</p>`; });
+    }
+  </script>
+</body>
+</html>
